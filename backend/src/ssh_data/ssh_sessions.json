@@ -1,0 +1,26 @@
+[
+  {
+    "name": "运维助手",
+    "host": "192.168.24.6",
+    "port": 22,
+    "username": "ubuntu",
+    "password": "EgEBBQsyYXF7",
+    "privateKey": "",
+    "group": "",
+    "protocol": "ssh",
+    "id": "6db32017-76cb-4d20-8773-d77affd2b5ce",
+    "lastConnected": 1786606288632
+  },
+  {
+    "name": "优资图搜",
+    "host": "192.168.255.141",
+    "port": 22,
+    "username": "ubuntu0",
+    "password": "EgEBBQsyYXF7",
+    "privateKey": "",
+    "group": "",
+    "protocol": "ssh",
+    "id": "2bd37c06-1c4e-46fe-b786-6c17180fa671",
+    "lastConnected": 1785145121225
+  }
+]

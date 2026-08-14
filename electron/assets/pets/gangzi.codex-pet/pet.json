@@ -1,0 +1,8 @@
+{
+  "id": "gangzi",
+  "displayName": "gangzi",
+  "description": "A high-quality semi-realistic Codex pet based on the real cat gangzi.",
+  "spritesheetPath": "spritesheet.webp",
+  "spriteVersionNumber": 2,
+  "kind": "object"
+}

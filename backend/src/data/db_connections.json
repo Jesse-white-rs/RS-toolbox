@@ -1,0 +1,15 @@
+[
+  {
+    "name": "小助手",
+    "type": "mysql",
+    "host": "192.168.24.6",
+    "port": 3306,
+    "user": "root",
+    "password": "gAAAAABqaBjUYueGtLxQ9PzeILTZYRe1oEdfOO1c26Ou_aTlS9QFMrTB5qH3XwTu833en120C5AUjD0DZEbBIx0xU0aBznj9eA==",
+    "database": "",
+    "path": "",
+    "serviceName": "",
+    "id": "e409c53a-f01a-4589-9b8a-89faff755c92",
+    "updatedAt": 1785206996647
+  }
+]

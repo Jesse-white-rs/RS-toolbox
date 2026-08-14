@@ -1,0 +1,8 @@
+{
+  "id": "roaring-dog",
+  "displayName": "大狗叫",
+  "description": "大狗叫叫叫～～，大狗叫叫叫～～",
+  "spritesheetPath": "spritesheet.webp",
+  "spriteVersionNumber": 2,
+  "kind": "animal"
+}

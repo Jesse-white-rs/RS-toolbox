@@ -1,0 +1,6 @@
+{
+  "id": "steve",
+  "displayName": "Steve",
+  "description": "A tiny blocky miner companion inspired by Minecraft Steve, simplified into a Codex-style digital pet.",
+  "spritesheetPath": "spritesheet.webp"
+}

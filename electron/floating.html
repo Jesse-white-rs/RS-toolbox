@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>桌宠悬浮窗</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ============ 悬浮球主体 ============ */
+    .ball {
+      position: absolute;
+      right: 0;
+      bottom: 10px;
+      top: auto;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      background: transparent;
+    }
+    .ball:active { cursor: grabbing; transform: scale(0.94); }
+
+    /* Canvas 精灵图渲染 */
+    .ball canvas {
+      width: 100%; height: 100%;
+      display: block;
+      -webkit-user-drag: none; user-select: none;
+      image-rendering: crisp-edges;
+    }
+
+    /* 呼吸/弹跳动画改由 JS 在 Canvas 内部绘制实现（见 floating.js），
+       不再用 CSS transform 动画作用在透明窗口的 Canvas 上——
+       CSS transform 动画在 Windows 透明窗口合成时会偶发空帧闪烁。
+       这里仅保留 .ball:active 的按下反馈（无持续动画，安全）。 */
+
+    /* ============ 对话气泡 ============ */
+    .bubble {
+      position: absolute; right: 0; left: auto;
+      bottom: calc(var(--ball-size, 64px) + 8px);
+      max-width: 190px;
+      background: #ffffff; color: #333;
+      border-radius: 16px; padding: 8px 16px;
+      font-size: 13px; font-weight: 500; line-height: 1.45;
+      white-space: normal;
+      text-align: center; word-break: break-word;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+      pointer-events: none; z-index: 10;
+      opacity: 0;
+      animation: bubbleIn 0.3s ease-out forwards, bubbleOut 0.3s ease-in 2.8s forwards;
+    }
+    .bubble::after {
+      content: ''; position: absolute;
+      bottom: -6px; right: 25px; left: auto;
+      width: 0; height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 7px solid #ffffff;
+    }
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.92); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes bubbleOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to   { opacity: 0; transform: translateY(-4px) scale(0.92); }
+    }
+
+    /* ============ 粒子系统 ============ */
+    .hearts-layer {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 5; overflow: visible;
+    }
+    .particle {
+      position: absolute; bottom: 10%;
+      font-size: 18px; pointer-events: none;
+      animation: particleFloat 1.8s ease-out forwards;
+    }
+    @keyframes particleFloat {
+      0%   { opacity: 0; transform: translateY(0) translateX(0) scale(0.3); }
+      25%  { opacity: 1; transform: translateY(-18px) translateX(var(--hx)) scale(1.15); }
+      60%  { opacity: 0.7; transform: translateY(-45px) translateX(var(--hx)) scale(0.85); }
+      100% { opacity: 0; transform: translateY(-80px) translateX(var(--hx)) scale(0.4); }
+    }
+
+    /* ============ 宠物状态条（心情） ============ */
+    .pet-stats {
+      position: absolute; top: 100%; left: 50%;
+      transform: translateX(-50%); margin-top: 3px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      z-index: 8; pointer-events: none;
+    }
+    .stat-bar {
+      width: 40px; height: 4px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 99px; overflow: hidden;
+    }
+    .mood-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #51cf66, #40c057);
+      transition: width 0.6s ease, background 0.6s ease;
+    }
+
+    /* ============ 面板内宠物状态卡片 ============ */
+    .panel-status-card {
+      flex-shrink: 0; margin: 10px; padding: 10px 14px;
+      background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+      border-radius: 14px; border: 0.5px solid rgba(102,126,234,0.15);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .status-row {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .status-name {
+      font-size: 14px; font-weight: 700; color: #1c1c1e;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .status-name .species-emoji { font-size: 18px; line-height: 1; }
+    .status-level {
+      margin-left: auto; font-size: 11px; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, #eac766, #a2754b);
+      padding: 2px 8px; border-radius: 99px; letter-spacing: 0.5px;
+      transition: transform 0.3s ease;
+    }
+    .status-level.level-up {
+      animation: levelUpPop 0.5s ease-out;
+    }
+    @keyframes levelUpPop {
+      0%   { transform: scale(0.5); opacity: 0; }
+      50%  { transform: scale(1.3); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .status-bar-row {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .status-bar-label {
+      font-size: 10px; color: #666; min-width: 16px; font-weight: 500;
+    }
+    .status-bar-track {
+      flex: 1; height: 6px; background: rgba(0,0,0,0.06);
+      border-radius: 99px; overflow: hidden;
+    }
+    .status-bar-fill {
+      height: 100%; border-radius: 99px; transition: width 0.6s ease;
+    }
+    .status-bar-fill.xp { background: linear-gradient(90deg, #667eea, #a855f7); }
+    .status-bar-fill.mood { background: linear-gradient(90deg, #51cf66, #40c057); }
+    .status-bar-fill.mood.med { background: linear-gradient(90deg, #ffd43b, #fab005); }
+    .status-bar-fill.mood.low { background: linear-gradient(90deg, #ff6b6b, #ff8787); }
+    .status-bar-val {
+      font-size: 11px; color: #888; min-width: 36px; text-align: right; font-weight: 500;
+    }
+
+    /* ============ 展开面板 ============ */
+    .panel {
+      width: 230px; height: 560px;
+      border-radius: 22px;
+      display: flex; flex-direction: column; overflow: hidden;
+      background: #ffffff;
+      border: 0.5px solid rgba(0,0,0,0.08);
+    }
+    .panel-header {
+      height: 42px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; cursor: grab;
+      color: #1c1c1e; background: #ffffff;
+      border-bottom: 0.5px solid rgba(0,0,0,0.08);
+    }
+    .panel-header:active { cursor: grabbing; }
+    .panel-title { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; }
+    .collapse-btn {
+      width: 26px; height: 26px;
+      border: none; border-radius: 50%;
+      background: rgba(0,0,0,0.05); color: #1c1c1e;
+      font-size: 18px; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .collapse-btn:hover { background: rgba(0,0,0,0.1); transform: scale(1.08); }
+
+    .actions {
+      flex: 1; display: flex; flex-direction: column;
+      padding: 4px 10px 8px; overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0,0,0,0.12) transparent;
+    }
+    /* WebKit 滚动条整体 */
+    .actions::-webkit-scrollbar { width: 5px; }
+    /* 滚动条轨道 */
+    .actions::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 4px 0;
+    }
+    /* 滚动条滑块 */
+    .actions::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.12);
+      border-radius: 99px;
+      transition: background 0.2s;
+    }
+    .actions::-webkit-scrollbar-thumb:hover {
+      background: rgba(0,0,0,0.22);
+    }
+    .actions::-webkit-scrollbar-thumb:active {
+      background: rgba(0,0,0,0.30);
+    }
+    .action {
+      display: flex; align-items: center; gap: 12px;
+      height: auto; min-height: 42px;
+      padding: 8px 12px; border-radius: 10px;
+      cursor: pointer; background: transparent;
+      border: none; transition: background 0.15s;
+    }
+    .action:not(:last-child) { border-bottom: 0.5px solid rgba(0,0,0,0.08); border-radius: 0; }
+    .action::after { content: "›"; margin-left: auto; font-size: 20px; line-height: 1; color: #c7c7cc; }
+    .action:hover { background: rgba(0,0,0,0.04); }
+    .action:active { background: rgba(0,0,0,0.08); }
+    .action .ico {
+      width: 32px; height: 32px; border-radius: 9px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; background: #1f1f1f;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.28);
+    }
+    .action .ico svg { width: 18px; height: 18px; display: block; }
+    .action .label { font-size: 14px; color: #1c1c1e; font-weight: 500; flex: 1; }
+
+    /* 互动按钮冷却态 */
+    .action-interact.cooling { opacity: 0.4; pointer-events: none; cursor: not-allowed; }
+    .action-interact.cooling .label::after {
+      content: attr(data-cd);
+      margin-left: 4px; font-size: 11px; color: #999; font-weight: 400;
+    }
+    /* 互动按钮馈赠动画 */
+    .action-interact.action-pop { animation: actionPop 0.4s ease-out; }
+    @keyframes actionPop {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    /* 食物粒子飘浮 */
+    .food-particle {
+      position: absolute; font-size: 20px; pointer-events: none; z-index: 12;
+      animation: foodFloat 2s ease-out forwards;
+    }
+    @keyframes foodFloat {
+      0%   { opacity: 0; transform: translateY(0) scale(0.3); }
+      20%  { opacity: 1; transform: translateY(-20px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-90px) translateX(var(--fx)) scale(0.5); }
+    }
+
+    /* 捏脸震动 */
+    .ball.pinch-shake { animation: pinchShake 0.5s ease-out; }
+    @keyframes pinchShake {
+      0%, 100% { transform: scale(1); }
+      10%  { transform: scale(1.05, 0.95); }
+      20%  { transform: scale(0.95, 1.08); }
+      30%  { transform: scale(1.04, 0.96); }
+      40%  { transform: scale(0.97, 1.04); }
+      50%  { transform: scale(1.02, 0.98); }
+      60%  { transform: scale(1); }
+    }
+
+    .panel-footer { flex-shrink: 0; padding: 10px 16px 14px; }
+    .hide-btn {
+      width: 100%; height: 34px;
+      border: none; border-radius: 12px; cursor: pointer;
+      font-size: 13px; color: #ff5b5b;
+      background: rgba(255,91,91,0.1);
+      transition: background 0.15s;
+    }
+    .hide-btn:hover { background: rgba(255,91,91,0.18); }
+  </style>
+</head>
+
+<body>
+  <div id="bubble" class="bubble" style="display:none;"></div>
+
+  <div id="ball" class="ball" title="左键对话 | 右键打开面板 | 长按撸猫">
+    <div class="pet-stats" id="petStats">
+      <div class="stat-bar mood-bar" id="moodBar" title="心情">
+        <div class="mood-fill" id="moodFill" style="width:70%"></div>
+      </div>
+    </div>
+    <div class="hearts-layer" id="heartsLayer"></div>
+    <!-- 桌宠精灵图渲染 -->
+    <canvas id="ballCanvas" style="display:none;"></canvas>
+  </div>
+
+  <div id="panel" class="panel hidden">
+    <div class="panel-header" id="dragHandle">
+      <span class="panel-title">RS Toolbox</span>
+      <button class="collapse-btn" id="collapseBtn" title="收起">‹</button>
+    </div>
+    <!-- 宠物状态卡片 -->
+    <div class="panel-status-card" id="panelStatusCard">
+      <div class="status-row">
+        <span class="status-name">
+          <span class="species-emoji" id="speciesEmoji">🐱</span>
+          <span id="panelPetName">小任</span>
+        </span>
+        <span class="status-level" id="panelLevelBadge">Lv.1</span>
+      </div>
+      <div class="status-bar-row">
+        <span class="status-bar-label">EXP</span>
+        <div class="status-bar-track">
+          <div class="status-bar-fill xp" id="panelXpFill" style="width:0%"></div>
+        </div>
+        <span class="status-bar-val" id="panelXpVal">0</span>
+      </div>
+      <div class="status-bar-row">
+        <span class="status-bar-label">😊</span>
+        <div class="status-bar-track">
+          <div class="status-bar-fill mood" id="panelMoodFill" style="width:70%"></div>
+        </div>
+        <span class="status-bar-val" id="panelMoodVal">70</span>
+      </div>
+    </div>
+    <div class="actions" id="actionsArea">
+      <div class="action" data-action="screenshot">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1-1.8A1.5 1.5 0 0 1 10 3h4a1.5 1.5 0 0 1 1.3.7l1 1.8h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
+            <circle cx="12" cy="12.5" r="3.2" />
+          </svg>
+        </span>
+        <span class="label">截屏</span>
+      </div>
+      <div class="action" data-route="/rtool">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L3.5 17.7 6.3 20.5l6.2-6.1a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.1-2.1z" />
+          </svg>
+        </span>
+        <span class="label">工具集</span>
+      </div>
+      <div class="action" data-route="/clipboard">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="M10 11h4" /><path d="M10 15h4" />
+          </svg>
+        </span>
+        <span class="label">剪切板管理</span>
+      </div>
+      <div class="action" data-route="/pet">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0L22 12V2h-10Z" />
+            <circle cx="8.5" cy="8.5" r="1.5" /><path d="M22 22H2" />
+          </svg>
+        </span>
+        <span class="label">桌宠设置</span>
+      </div>
+      <div class="action action-interact" data-interact="feed" id="feedBtn">
+        <span class="ico" style="background: linear-gradient(135deg, #ff9a56, #ff6b6b);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 14c.2-1 .7-1.7 1.5-2.5 2-.9 3.5-2.5 4-4.5 0-1.5-1-2.5-2.5-3-1.5-.5-3.5 0-5 1.5-1.5-1.5-3.5-2-5-1.5C6.5 4.5 5.5 5.5 5.5 7c.5 2 2 3.6 4 4.5.8.8 1.3 1.5 1.5 2.5" />
+            <path d="M9 18c.5-.5 1.5-1 3-1s2.5.5 3 1" />
+            <path d="M10 22h4" />
+          </svg>
+        </span>
+        <span class="label" id="feedLabel">投喂</span>
+      </div>
+      <div class="action action-interact" data-interact="pinch" id="pinchBtn">
+        <span class="ico" style="background: linear-gradient(135deg, #ffa8d3, #ff7eb3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+        </span>
+        <span class="label" id="pinchLabel">捏脸</span>
+      </div>
+      <div class="action action-interact" data-interact="play" id="playBtn">
+        <span class="ico" style="background: linear-gradient(135deg, #fcc419, #e8590c);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" /><path d="M10 8l6 4-6 4V8z" />
+          </svg>
+        </span>
+        <span class="label" id="playLabel">玩耍</span>
+      </div>
+      <div class="action action-interact" data-interact="hug" id="hugBtn">
+        <span class="ico" style="background: linear-gradient(135deg, #ff8787, #e03131);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        </span>
+        <span class="label" id="hugLabel">抱抱</span>
+      </div>
+      <div class="action action-interact" data-interact="bath" id="bathBtn">
+        <span class="ico" style="background: linear-gradient(135deg, #74c0fc, #1c7ed6);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+        <span class="label" id="bathLabel">洗澡</span>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <button class="hide-btn" id="hideBtn">关闭桌宠</button>
+    </div>
+  </div>
+
+  <script src="floating.js"></script>
+</body>
+</html>

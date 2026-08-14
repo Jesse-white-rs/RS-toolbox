@@ -1,0 +1,8 @@
+{
+  "id": "nokryong-v2",
+  "displayName": "녹용(鹿龍)v2",
+  "description": "Reference-built chibi antler pet with transparent background and direction-aware cheek animation.",
+  "spritesheetPath": "spritesheet.webp",
+  "spriteVersionNumber": 2,
+  "kind": "person"
+}

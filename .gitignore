@@ -1,0 +1,72 @@
+# ============================================================
+# RS-toolbox 全局忽略规则
+# 子项目：backend(Python) / electron(Node+Electron) / frontend(Vue+Vite)
+# ============================================================
+
+# ---------- 依赖与虚拟环境 ----------
+# Node.js 依赖（前端 / Electron）
+node_modules/
+
+# Python 虚拟环境（backend，体积巨大，请勿上传）
+backend/venv/
+.venv/
+venv/
+env/
+
+# ---------- 构建 / 打包产物 ----------
+# 前端构建输出
+/frontend/dist/
+# Electron 打包输出（含 .exe/.dll/.pak/.asar 等二进制）
+/electron/dist/
+# 通用打包/分发目录
+dist/
+build/
+out/
+release/
+
+# ---------- Python 缓存与编译产物 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# cx_Freeze / 打包中间产物（位于 backend/src 下，体积较大）
+backend/src/*.zip
+backend/src/*.pkg
+backend/src/*.toc
+
+# ---------- 编辑器 / IDE ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---------- 操作系统文件 ----------
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ---------- 日志 / 临时文件 ----------
+*.log
+*.tmp
+*.temp
+.cache/
+
+# ---------- 环境变量 / 密钥（切勿上传） ----------
+.env
+.env.*
+!.env.example
+
+# ---------- 源码映射（source map，一般不需入库） ----------
+*.map
+
+# ---------- 杂项 ----------
+# 编辑器本地历史
+.history/

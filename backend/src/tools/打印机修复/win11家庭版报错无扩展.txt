@@ -1,0 +1,2 @@
+管理员poowershell执行：Set-SmbClientConfiguration -RequireSecuritySignature $false
+可解决家庭版连打印机报错无扩展问题

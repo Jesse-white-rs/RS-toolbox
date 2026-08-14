@@ -1,0 +1,7 @@
+{
+  "id": "lacepuff",
+  "displayName": "Lacepuff",
+  "description": "A tiny blue-haired maid-cat digital pet inspired by the provided character reference.",
+  "spritesheetPath": "spritesheet.webp",
+  "kind": "animal"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "daodun",
+  "displayName": "刀盾",
+  "description": "A round battle pet inspired by the sword-and-shield meme image, cute but fierce.",
+  "spritesheetPath": "spritesheet.webp",
+  "kind": "animal"
+}

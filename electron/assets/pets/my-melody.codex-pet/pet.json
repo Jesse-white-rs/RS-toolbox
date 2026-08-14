@@ -1,0 +1,8 @@
+{
+  "id": "my-melody",
+  "displayName": "My Melody",
+  "description": "A simple, super-cute pink-and-white My Melody pet for personal use.",
+  "spritesheetPath": "spritesheet.webp",
+  "spriteVersionNumber": 2,
+  "kind": "creature"
+}

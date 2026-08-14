@@ -1,0 +1,7 @@
+{
+  "id": "kirito",
+  "displayName": "Kirito",
+  "description": "A tiny Codex pet version of Kirito with black spiky hair, black swordsman coat, compact chibi proportions, and twin miniature swords.",
+  "spritesheetPath": "spritesheet.webp",
+  "kind": "person"
+}

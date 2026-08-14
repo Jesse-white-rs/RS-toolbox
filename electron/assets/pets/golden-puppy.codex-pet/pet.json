@@ -1,0 +1,8 @@
+{
+  "id": "golden-puppy",
+  "displayName": "金毛 Puppy",
+  "description": "一只软萌、活泼、陪伴你工作的白金色小金毛。",
+  "spritesheetPath": "spritesheet.webp",
+  "spriteVersionNumber": 2,
+  "kind": "animal"
+}

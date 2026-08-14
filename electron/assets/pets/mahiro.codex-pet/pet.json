@@ -1,0 +1,8 @@
+{
+  "id": "mahiro",
+  "displayName": "mahiro",
+  "description": "Mahiro Oyama, your cheerful coding companion who helps with programming, debugging, and learning.",
+  "spritesheetPath": "spritesheet.webp",
+  "spriteVersionNumber": 2,
+  "kind": "object"
+}

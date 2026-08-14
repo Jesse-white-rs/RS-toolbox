@@ -1,0 +1,90 @@
+{
+  "name": "RS-Toolbox",
+  "version": "2.0.8",
+  "description": "RS Toolbox Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "chcp 65001 && cross-env NODE_ENV=development wait-on tcp:1495 && electron .",
+    "dev:all": "chcp 65001 && concurrently \"npm:dev:fe\" \"npm:dev\"",
+    "dev:fe": "cd ../frontend && npm run dev",
+    "build": "electron-builder --win --x64",
+    "build:win": "electron-builder --win",
+    "publish": "electron-builder -p always"
+  },
+  "build": {
+    "appId": "com.rs.toolbox",
+    "productName": "RS Toolbox",
+    "directories": {
+      "output": "dist"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Jesse-white-rs",
+        "repo": "RS-Toolbox",
+        "releaseType": "release"
+      }
+    ],
+    "artifactName": "RS-Toolbox-Setup-${version}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "services",
+      "utils",
+      "tray-menu.html",
+      "floating.html",
+      "floating.js",
+      "screenshot-capture.html",
+      "screenshot-capture.js",
+      "screenshot-capture-preload.js",
+      "assets",
+      {
+        "from": "../frontend/dist",
+        "to": "frontend/dist"
+      },
+      {
+        "from": "../backend/src/tools",
+        "to": "backend"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../electron/assets/favicon.ico"
+    },
+    "extraResources": [
+      {
+        "from": "../backend/src/dist",
+        "to": "backend"
+      },
+      {
+        "from": "../backend/src/tools",
+        "to": "backend"
+      }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "electron-log": "^5.4.0",
+    "electron-updater": "^6.8.9",
+    "iconv-lite": "^0.6.3",
+    "os-utils": "^0.0.14",
+    "ps-tree": "^1.2.0",
+    "safer-buffer": "^2.1.2",
+    "systeminformation": "^5.27.1"
+  }
+}

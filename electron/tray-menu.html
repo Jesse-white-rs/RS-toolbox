@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Tray Menu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      font-family: "Microsoft YaHei", system-ui, -apple-system;
+      user-select: none;
+    }
+
+    .menu {
+      width: 180px;
+      border-radius: 18px;
+
+      background: rgba(255, 255, 255);
+
+      /* 关键：vision 风格小范围悬浮阴影 */
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.18),
+        /* 主阴影（柔） */
+        0 2px 6px rgba(0, 0, 0, 0.12),
+        /* 近距离接触阴影 */
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        /* 顶部高光 */
+        inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+      /* 底部玻璃层次 */
+
+      border: 1px solid rgba(255, 255, 255, 0.4);
+
+      overflow: hidden;
+    }
+
+    /* 顶部信息区 */
+    .menu-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .menu-header img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 4px;
+    }
+
+    .menu-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .menu-subtitle {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* 菜单项 */
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #333;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover {
+      background: rgb(227, 227, 227);
+      color: #000000;
+    }
+
+    .menu-item:active {
+      transform: scale(0.98);
+    }
+
+    .menu-item i {
+      width: 16px;
+      text-align: center;
+      font-style: normal;
+      opacity: 0.85;
+    }
+
+    /* 分割线 */
+    .divider {
+      height: 1px;
+      background: rgba(0, 0, 0, 0.06);
+      margin: 6px 0;
+    }
+
+    /* 退出强调 */
+    .menu-item.exit {
+      color: #d93025;
+    }
+
+    .menu-item.exit:hover {
+      background: rgba(217, 48, 37, 0.15);
+      color: #b3261e;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="menu">
+    <!-- Header -->
+    <div class="menu-header">
+      <img src="./assets/RS-toolbox-logo.png" alt="logo" />
+      <div>
+        <div class="menu-title">RS Toolbox</div>
+        <div class="menu-subtitle">author: RS White</div>
+      </div>
+    </div>
+
+    <!-- Menu items -->
+    <div class="menu-item" id="show">
+      <span>显示主界面</span>
+    </div>
+
+    <div class="menu-item" id="about">
+      <span>关于</span>
+    </div>
+
+    <div class="menu-item" id="floating">
+      <span>显示/隐藏桌宠</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="menu-item exit" id="exit">
+      <span>退出</span>
+    </div>
+  </div>
+
+  <script>
+    // 显示首页
+    document.getElementById('show').onclick = () =>
+      window.electronAPI.menuAction('show')
+    // 关于
+    document.getElementById('about').onclick = () =>
+      window.electronAPI.menuAction('about')
+    // 悬浮窗
+    document.getElementById('floating').onclick = () =>
+      window.electronAPI.menuAction('floating')
+    // 退出
+    document.getElementById('exit').onclick = () =>
+      window.electronAPI.menuAction('exit')
+  </script>
+</body>
+
+</html>

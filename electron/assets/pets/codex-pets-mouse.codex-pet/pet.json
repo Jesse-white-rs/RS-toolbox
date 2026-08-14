@@ -1,0 +1,7 @@
+{
+  "id": "codex-pets-mouse",
+  "displayName": "Codex Mouse",
+  "description": "A goofy cream mouse Codex desktop pet that mostly animates through head, ears, face, nose, and tiny laptop gestures.",
+  "spritesheetPath": "spritesheet.webp",
+  "kind": "object"
+}

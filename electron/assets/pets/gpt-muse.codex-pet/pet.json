@@ -1,0 +1,7 @@
+{
+  "id": "gpt-muse",
+  "displayName": "GPT-muse",
+  "description": "A tiny aqua-white Codex companion with silver hair and teal accents.",
+  "spritesheetPath": "spritesheet.webp",
+  "kind": "person"
+}

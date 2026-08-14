@@ -1,0 +1,8 @@
+{
+  "id": "yintuan",
+  "displayName": "银团",
+  "description": "一只圆脸金眼、敦实可爱的银灰虎斑猫咪宠物。",
+  "spritesheetPath": "spritesheet.webp",
+  "spriteVersionNumber": 2,
+  "kind": "animal"
+}
